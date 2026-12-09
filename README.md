@@ -173,8 +173,9 @@ subject to the device administrator's security policy.
 
 If you use SegRef3D in research, please cite:
 
-1. Muro S, Ibara T, Nimura A, Akita K. **SegRef3D: A Versatile Open-Source Platform for Artificial Intelligence-Assisted Segmentation and Three-Dimensional Reconstruction in Morphological Research.** *Int J Imaging Syst Technol.* 2026;36(2):e70313. [DOI](https://doi.org/10.1002/ima.70313)
-2. Muro S, Ibara T, Nimura A, Akita K. **Seg and Ref: A Newly Developed Toolset for Artificial Intelligence-Powered Segmentation and Interactive Refinement for Labor-Saving Three-Dimensional Reconstruction.** *Microscopy (Oxford).* 2025. [DOI](https://doi.org/10.1093/jmicro/dfaf015)
+1. Muro S, Ibara T, Nimura A, et al. **SegRef3D Lite: a browser-based workflow for artificial intelligence–assisted segmentation and quantitative three-dimensional morphological analysis.** *Anat Sci Int.* 2026. [DOI](https://doi.org/10.1007/s12565-026-00981-3) · [Download citation](https://citation-needed.springer.com/v2/references/10.1007/s12565-026-00981-3?format=refman&flavour=citation)
+2. Muro S, Ibara T, Nimura A, Akita K. **SegRef3D: A Versatile Open-Source Platform for Artificial Intelligence-Assisted Segmentation and Three-Dimensional Reconstruction in Morphological Research.** *Int J Imaging Syst Technol.* 2026;36(2):e70313. [DOI](https://doi.org/10.1002/ima.70313)
+3. Muro S, Ibara T, Nimura A, Akita K. **Seg and Ref: A Newly Developed Toolset for Artificial Intelligence-Powered Segmentation and Interactive Refinement for Labor-Saving Three-Dimensional Reconstruction.** *Microscopy (Oxford).* 2025. [DOI](https://doi.org/10.1093/jmicro/dfaf015)
 
 [BibTeX and examples of published use](CITATION.md)
 
