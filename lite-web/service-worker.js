@@ -1,10 +1,10 @@
-const CACHE_NAME = "segref3d-lite-web-v66";
+const CACHE_NAME = "segref3d-lite-web-v67";
 // Demo images and volumes are downloaded only when selected; cache on demand.
 const APP_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=41",
-  "./app.mjs?v=59",
+  "./styles.css?v=42",
+  "./app.mjs?v=60",
   "./physical-spacing.mjs?v=1",
   "./workspace-ui.mjs?v=35",
   "./core.mjs?v=28",
