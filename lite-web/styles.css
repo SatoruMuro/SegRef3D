@@ -467,8 +467,23 @@ svg {
   grid-column: 1 / -1;
 }
 
+#label-manager-swatch {
+  width: 36px;
+  height: 34px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+#label-manager-hex {
+  width: 10ch;
+  padding: 6px;
+  font-family: monospace;
+}
+
 .label-manager-identity {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 9px;
 }

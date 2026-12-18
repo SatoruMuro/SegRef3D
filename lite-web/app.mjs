@@ -278,6 +278,8 @@ const elements = {
   clearMasksConfirm: document.querySelector("#clear-masks-confirm"),
   labelManagerDialog: document.querySelector("#label-manager-dialog"),
   labelManagerClose: document.querySelector("#label-manager-close"),
+  labelManagerHex: document.querySelector("#label-manager-hex"),
+  labelManagerResetColor: document.querySelector("#label-manager-reset-color"),
   labelManagerSwatch: document.querySelector("#label-manager-swatch"),
   labelManagerObject: document.querySelector("#label-manager-object"),
   labelManagerName: document.querySelector("#label-manager-name"),
@@ -412,6 +414,7 @@ const state = {
   transferLabel: 2,
   penColor: "#808080",
   visibleLabels: Array.from({ length: 21 }, (_, index) => index === 1),
+  labelColors: LABEL_COLORS.slice(),
   objectNames: Array.from({ length: 21 }, (_, label) => label === 0 ? "" : `Object ${label}`),
   drawMode: "click",
   autoApplyMode: "off",
@@ -976,7 +979,7 @@ function initializeLabels() {
     item.dataset.label = String(label);
     item.innerHTML = `
       <input type="checkbox" aria-label="Show object ${label}" ${label === 1 ? "checked" : ""} />
-      <span class="label-swatch" style="background:${LABEL_COLORS[label]}"></span>
+      <span class="label-swatch" style="background:${state.labelColors[label]}"></span>
       <span class="label-copy"><strong>Obj ${label}</strong><span>0 px</span></span>
       <button class="label-menu-button" type="button" title="Manage object ${label}" aria-label="Manage object ${label}">
         <svg><use href="#i-more"></use></svg>
@@ -1257,7 +1260,7 @@ function buildOverlay(image) {
   for (let index = 0; index < image.mask.length; index += 1) {
     const label = image.mask[index];
     if (label === 0 || !state.visibleLabels[label]) continue;
-    const rgb = colorToRgb(LABEL_COLORS[label]);
+    const rgb = colorToRgb(state.labelColors[label]);
     const offset = index * 4;
     output[offset] = rgb.r;
     output[offset + 1] = rgb.g;
@@ -1389,7 +1392,7 @@ function render() {
   );
   for (const prompt of promptBoxes) {
     const [x1, y1, x2, y2] = prompt.box;
-    context.strokeStyle = prompt.draft ? "#d9544b" : LABEL_COLORS[prompt.id] || "#d9544b";
+    context.strokeStyle = prompt.draft ? "#d9544b" : state.labelColors[prompt.id] || "#d9544b";
     context.lineWidth = 2 / state.viewport.zoom;
     context.setLineDash(prompt.draft ? [7 / state.viewport.zoom, 5 / state.viewport.zoom] : []);
     context.strokeRect(x1, y1, x2 - x1, y2 - y1);
@@ -2410,10 +2413,45 @@ function exportVolumeStatisticsCsv() {
   }
 }
 
+// Display colors are independent of the fixed palette used by legacy SVG masks.
+function restoreLabelColors(saved) {
+  const colors = Array.isArray(saved) && saved.length === 20 ? saved : [];
+  state.labelColors = LABEL_COLORS.map((fallback, label) => {
+    const value = colors[label - 1];
+    return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
+  });
+  for (const item of elements.labelList.querySelectorAll(".label-item")) {
+    item.querySelector(".label-swatch").style.background = state.labelColors[item.dataset.label];
+  }
+  for (const image of state.images) image.overlayDirty = true;
+}
+
+function syncColorControls(label) {
+  elements.labelManagerSwatch.value = state.labelColors[label];
+  elements.labelManagerHex.value = state.labelColors[label].toUpperCase();
+  elements.labelManagerResetColor.disabled = state.labelColors[label] === LABEL_COLORS[label];
+}
+
+function setManagedColor(value) {
+  const label = state.labelManagerLabel;
+  const hex = value.trim().replace(/^#/, "").toLowerCase();
+  if (!/^[0-9a-f]{6}$/.test(hex)) {
+    syncColorControls(label);
+    setStatus("Invalid mask color. Use #RRGGBB.");
+    return;
+  }
+  const colors = state.labelColors.slice(1);
+  colors[label - 1] = `#${hex}`;
+  restoreLabelColors(colors);
+  syncColorControls(label);
+  render();
+  setStatus(`Obj ${label} color changed. Export Project ZIP to save colors.`);
+}
+
 function openLabelManager(label) {
   state.labelManagerLabel = Number(label);
   elements.labelManagerObject.textContent = objectDisplayName(label);
-  elements.labelManagerSwatch.style.background = LABEL_COLORS[label];
+  syncColorControls(label);
   elements.labelManagerName.value = state.objectNames[label] || `Object ${label}`;
   const fallback = label === 20 ? 19 : label + 1;
   if (Number(elements.labelManagerTarget.value) === label) elements.labelManagerTarget.value = String(fallback);
@@ -2967,7 +3005,7 @@ function renderStlPreviewControls(meshes) {
     visibility.setAttribute("aria-label", `Show Obj ${mesh.label} in 3D preview`);
     const swatch = document.createElement("span");
     swatch.className = "label-swatch";
-    swatch.style.background = LABEL_COLORS[mesh.label];
+    swatch.style.background = state.labelColors[mesh.label];
     const name = document.createElement("span");
     name.textContent = objectDisplayName(mesh.label);
     const opacity = document.createElement("input");
@@ -3001,7 +3039,7 @@ async function openStlPreview() {
     state.stlPreview = createStlPreview({
       container: elements.stlPreviewCanvas,
       meshes,
-      colors: LABEL_COLORS,
+      colors: state.labelColors,
     });
     renderStlPreviewControls(meshes);
     elements.stlPreviewProgress.hidden = true;
@@ -3339,6 +3377,7 @@ function applyProjectSettings(settings = {}) {
   const savedCalibration = settings.calibration || {};
   const savedVolumeOrigin = Array.isArray(settings.volumeOrigin) ? settings.volumeOrigin : null;
   const savedVisibility = Array.isArray(settings.visibleLabels) ? settings.visibleLabels : null;
+  restoreLabelColors(settings.labelColors);
   const savedObjectNames = Array.isArray(settings.objectNames) ? settings.objectNames : null;
 
   if (targetLabel >= 1 && targetLabel <= 20) state.targetLabel = targetLabel;
@@ -3673,6 +3712,7 @@ async function exportProjectZip() {
         volumeOrigin: state.volumeOrigin.slice(),
         volumeInfoSource: state.volumeInfoSource,
         physicalSpacing: { ...state.physicalSpacing },
+        labelColors: state.labelColors.slice(1),
         objectNames: state.objectNames.slice(1),
         segmentationJobs: state.segmentationJobs.map(cloneSegmentationJob),
       },
@@ -4470,6 +4510,7 @@ async function prepareImageSequence(
   state.bulkUndo = [];
   state.bulkRedo = [];
   state.segmentationJobs = [];
+  restoreLabelColors();
   state.objectNames = Array.from({ length: 21 }, (_, label) => label === 0 ? "" : `Object ${label}`);
   state.segmentationDraft = null;
   state.segmentationBoxMode = null;
@@ -5571,6 +5612,12 @@ function bindEvents() {
   elements.clearMasksCancel.addEventListener("click", () => elements.clearMasksDialog.close());
   elements.clearMasksConfirm.addEventListener("click", clearAllMasks);
   elements.labelManagerClose.addEventListener("click", () => elements.labelManagerDialog.close());
+  elements.labelManagerSwatch.addEventListener("change", (event) => setManagedColor(event.target.value));
+  elements.labelManagerHex.addEventListener("change", (event) => setManagedColor(event.target.value));
+  elements.labelManagerHex.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") event.target.blur();
+  });
+  elements.labelManagerResetColor.addEventListener("click", () => setManagedColor(LABEL_COLORS[state.labelManagerLabel]));
   elements.labelManagerRename.addEventListener("click", renameManagedObject);
   elements.labelManagerRelabel.addEventListener("click", () => relabelOrMergeManagedObject("relabel"));
   elements.labelManagerMerge.addEventListener("click", () => relabelOrMergeManagedObject("merge"));

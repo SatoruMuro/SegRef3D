@@ -12,7 +12,7 @@
     <link rel="icon" href="./favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=41" />
+    <link rel="stylesheet" href="./styles.css?v=42" />
   </head>
   <body>
     <svg class="svg-defs" aria-hidden="true">
@@ -565,8 +565,10 @@
         </header>
         <div class="label-manager-body">
           <div class="label-manager-identity">
-            <span id="label-manager-swatch" class="label-swatch"></span>
+            <input id="label-manager-swatch" type="color" aria-label="Mask color" title="Change mask color" />
             <strong id="label-manager-object">Obj 1</strong>
+            <label>Mask color <input id="label-manager-hex" type="text" maxlength="7" spellcheck="false" aria-label="Mask color in hex" /></label>
+            <button id="label-manager-reset-color" class="command-button" type="button">Reset color</button>
           </div>
           <label class="number-field"><span>Object name</span><input id="label-manager-name" type="text" maxlength="80" /></label>
           <button id="label-manager-rename" class="command-button accent" type="button">Rename</button>
@@ -1195,6 +1197,6 @@
         if (status) status.textContent = `Application operation failed: ${message}`;
       });
     </script>
-    <script type="module" src="./app.mjs?v=59"></script>
+    <script type="module" src="./app.mjs?v=60"></script>
   </body>
 </html>
